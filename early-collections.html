@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Early Collections — Sia.L 刘沐语</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site-caption.css">
+  <link rel="stylesheet" href="css/site-footer.css">
+  <link rel="stylesheet" href="css/site-archive.css">
+<style>
+@font-face {
+  font-family: "LiuMuyu";
+  src: url("fonts/liumuyu-hairline.ttf") format("truetype");
+  font-weight: 100;
+  font-display: swap;
+}
+
+:root {
+  --bg: #100A14;
+  --fog: #d9d2e2;
+  --fog-dim: rgba(226, 221, 234, 0.78);
+  --fog-soft: rgba(226, 221, 234, 0.55);
+  --violet-light: #c3aaf5;
+  --panel: rgba(16, 10, 20, 0.55);
+  --panel-blur: blur(14px);
+  --rule: rgba(217, 210, 226, 0.14);
+  --sans: "Jost", "Futura", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --serif: "Bodoni Moda", "Didot", "Bodoni 72", ui-serif, Georgia, serif;
+  --cn-serif: "LiuMuyu", "PingFang SC", "Hiragino Sans GB", sans-serif;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 300;
+  background: var(--bg);
+  color: var(--fog);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.shell {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vh, 2.25rem) clamp(1.25rem, 4vw, 3.5rem) 4rem;
+}
+
+/* ---------- mast / nav ---------- */
+.mast {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: clamp(3rem, 8vh, 5.5rem);
+}
+
+.wordmark {
+  font-family: var(--serif);
+  font-optical-sizing: auto;
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f2edf8;
+}
+
+.wordmark .cn {
+  font-family: var(--cn-serif);
+  font-size: 0.68em;
+  font-weight: 100;
+  letter-spacing: 0.5em;
+  color: rgba(242, 237, 248, 0.82);
+  margin-left: 1em;
+  vertical-align: 0.12em;
+}
+
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.55rem 1.45rem;
+}
+
+.nav-item { position: relative; }
+
+.top-nav a,
+.nav-label {
+  position: relative;
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+  transition: color 0.35s ease;
+  cursor: pointer;
+}
+
+.nav-item > a::after,
+.nav-item > .nav-label::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -0.45em;
+  width: 100%;
+  height: 1px;
+  background: var(--violet-light);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+
+.nav-item:hover > a,
+.nav-item:focus-within > a,
+.nav-item:hover > .nav-label,
+.nav-item:focus-within > .nav-label { color: #f2edf8; }
+
+.nav-item:hover > a::after,
+.nav-item:focus-within > a::after,
+.nav-item:hover > .nav-label::after,
+.nav-item:focus-within > .nav-label::after { transform: scaleX(1); }
+
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, 0.35rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1.15rem 1.35rem;
+  min-width: max-content;
+  background: var(--panel);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+  z-index: 20;
+}
+
+.nav-item:hover > .dropdown,
+.nav-item:focus-within > .dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0.6rem);
+}
+
+.dropdown a {
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+}
+
+.dropdown a:hover { color: var(--violet-light); }
+
+
+/* Archive flyouts: one panel edge, no stacked translucent boxes */
+.dropdown:has(.dd-flyout) {
+  align-items: stretch;
+}
+
+.dd-flyout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+
+a.dd-flyout-label {
+  text-decoration: none;
+  color: var(--fog-dim);
+}
+
+.dd-flyout-label {
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+  cursor: pointer;
+  transition: color 0.35s ease;
+}
+
+.dd-flyout-label:hover,
+.dd-flyout:focus-within > .dd-flyout-label {
+  color: var(--violet-light);
+}
+
+.dd-flyout-menu {
+  position: absolute;
+  left: calc(100% + 0.4rem);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: max-content;
+  min-width: 7.5rem;
+  max-height: none;
+  padding: 1rem 1.15rem;
+  opacity: 0;
+  overflow: visible;
+  visibility: hidden;
+  /* Solid panel — avoids double-opacity overlap with parent dropdown */
+  background: #140e1a;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  transition: opacity 0.35s ease, visibility 0.35s;
+  z-index: 30;
+}
+
+.dd-flyout:hover > .dd-flyout-menu,
+.dd-flyout:focus-within > .dd-flyout-menu {
+  opacity: 1;
+  visibility: visible;
+}
+
+.dd-flyout-menu a {
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  text-align: left;
+  max-width: 14rem;
+  line-height: 1.45;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.dropdown-collection {
+  align-items: stretch;
+  min-width: 15rem;
+}
+
+.dropdown-collection a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.75rem;
+  width: 100%;
+  text-transform: none;
+  letter-spacing: 0.12em;
+}
+
+.dropdown-collection .dd-year {
+  flex-shrink: 0;
+  letter-spacing: 0.1em;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+.dd-flyout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: auto;
+}
+
+.dd-flyout-label {
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+  cursor: pointer;
+  transition: color 0.35s ease;
+}
+
+.dd-flyout-label:hover,
+.dd-flyout:focus-within > .dd-flyout-label {
+  color: var(--violet-light);
+}
+
+.dd-flyout-menu {
+  position: absolute;
+  left: calc(100% + 0.75rem);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: max-content;
+  min-width: 7.5rem;
+  max-height: none;
+  padding: 1rem 1.15rem;
+  opacity: 0;
+  overflow: visible;
+  visibility: hidden;
+  background: var(--panel);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  transition: opacity 0.35s ease, visibility 0.35s;
+  z-index: 30;
+}
+
+.dd-flyout:hover > .dd-flyout-menu,
+.dd-flyout:focus-within > .dd-flyout-menu {
+  opacity: 1;
+  visibility: visible;
+}
+
+.dd-flyout-menu a {
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  text-align: left;
+  max-width: 14rem;
+  line-height: 1.45;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+
+
+/* page / piece typography → css/site-archive.css */
+
+/* natural image — no crop */
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: rgba(255,255,255,0.02);
+}
+
+.hero-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(11rem, 14rem);
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  align-items: end;
+  max-width: 58rem;
+  margin-bottom: clamp(2.5rem, 6vh, 3.75rem);
+}
+.hero-row .shot { width: 100%; }
+.hero-row .img-caption { margin: 0; }
+
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(0.85rem, 2vw, 1.4rem);
+  align-items: start;
+  max-width: 58rem;
+  margin-bottom: clamp(2.5rem, 6vh, 3.75rem);
+}
+.duo .is-offset { margin-top: clamp(2rem, 5vh, 3.5rem); }
+
+.single-frame {
+  max-width: 28rem;
+  margin-bottom: clamp(2.5rem, 6vh, 3.75rem);
+}
+.single-frame .img-caption { margin-top: 1rem; }
+
+.hero-stack {
+  max-width: 52rem;
+  margin-bottom: clamp(1.75rem, 4vh, 2.5rem);
+}
+.hero-stack .img-caption { margin-top: 1rem; }
+
+.smalls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  max-width: 52rem;
+  margin-bottom: clamp(2.5rem, 6vh, 3.75rem);
+  align-items: start;
+}
+.smalls .img-caption { margin-top: 1rem; }
+
+
+/* Early Collections — chili layouts */
+.ec-hero {
+  max-width: 42rem;
+  margin: 0 0 clamp(2.75rem, 6vh, 4rem);
+}
+.ec-hero .img-caption { margin-top: 1rem; }
+
+.ec-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(3rem, 10vw, 8rem);
+  row-gap: clamp(1.75rem, 4vh, 2.75rem);
+  width: 100%;
+  max-width: none;
+  align-items: start;
+  margin: 0 0 clamp(2.75rem, 6vh, 4rem);
+}
+.ec-duo figure { margin: 0; min-width: 0; width: 100%; }
+.ec-duo .shot { width: 100%; }
+.ec-duo .img-caption { margin-top: 0.85rem; }
+.ec-duo .is-offset { margin-top: clamp(1.75rem, 4vh, 3rem); }
+
+.ec-pair {
+  width: 100%;
+  max-width: none;
+  margin: 0 0 clamp(2.75rem, 6vh, 4rem);
+}
+.ec-pair .ec-duo {
+  margin-bottom: 0;
+}
+.ec-pair .img-caption {
+  margin-top: 1rem;
+}
+
+.ec-shoulder {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(11rem, 14rem);
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  align-items: end;
+  max-width: 48rem;
+  margin: 0 0 clamp(2.5rem, 6vh, 3.75rem);
+}
+.ec-shoulder .img-caption { margin: 0; }
+
+/* Echo — full-width rows, wide gutters, modest image scale */
+.ec-work {
+  width: 100%;
+  margin: 0 0 clamp(3.5rem, 8vh, 5.5rem);
+}
+.ec-work:last-child { margin-bottom: 0; }
+.ec-work .img-caption { margin-top: 1rem; }
+
+.ec-trio {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  column-gap: clamp(2.75rem, 9vw, 7rem);
+  row-gap: clamp(1.5rem, 3vh, 2.25rem);
+  width: 100%;
+}
+.ec-trio .shot {
+  width: min(100%, 15.5rem);
+  flex: 0 1 15.5rem;
+}
+
+/* Waist: two landscapes stacked left, portrait right */
+.ec-echo-waist {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.9fr);
+  column-gap: clamp(2.5rem, 8vw, 6rem);
+  align-items: start;
+  width: 100%;
+}
+.ec-echo-waist__stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.1rem, 2.5vh, 1.75rem);
+  min-width: 0;
+}
+.ec-echo-waist__stack .shot {
+  width: 100%;
+}
+.ec-echo-waist__side {
+  min-width: 0;
+  justify-self: end;
+}
+.ec-echo-waist__side .shot {
+  width: 100%;
+  max-width: 20rem;
+}
+
+/* Soliloquy — portraits spread, then landscape + portrait */
+.ec-soli-duo {
+  margin-bottom: clamp(3rem, 7vh, 4.5rem);
+}
+.ec-soli-duo .shot {
+  max-width: 20rem;
+}
+.ec-soli-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.9fr);
+  column-gap: clamp(2.5rem, 8vw, 6rem);
+  align-items: start;
+  width: 100%;
+}
+.ec-soli-lower figure {
+  margin: 0;
+  min-width: 0;
+}
+.ec-soli-lower .shot {
+  width: 100%;
+}
+.ec-soli-lower .ec-soli-port .shot {
+  max-width: 20rem;
+}
+.ec-soli-lower .img-caption {
+  margin-top: 0.85rem;
+}
+
+@media (max-width: 760px) {
+  .ec-duo,
+  .ec-shoulder { grid-template-columns: 1fr; }
+  .ec-duo .is-offset { margin-top: 0; }
+  .ec-trio { flex-direction: column; }
+  .ec-echo-waist,
+  .ec-soli-lower { grid-template-columns: 1fr; }
+  .ec-trio .shot,
+  .ec-echo-waist__stack .shot,
+  .ec-echo-waist__side .shot,
+  .ec-soli-duo .shot,
+  .ec-soli-lower .ec-soli-port .shot {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    flex: 1 1 auto;
+  }
+  .ec-echo-waist__side { justify-content: flex-start; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(0.55rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 760px) {
+  .mast { flex-direction: column; gap: 1rem; }
+  .top-nav { justify-content: flex-start; gap: 0.7rem 1.3rem; }
+  .hero-row,
+  .duo,
+  .smalls { grid-template-columns: 1fr; }
+  .duo .is-offset { margin-top: 0; }
+  .single-frame { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-theme { animation: none; }
+}
+
+/* ---------- language (same as other pages) ---------- */
+.site-foot .lang {
+  flex-shrink: 0;
+}
+
+.lang { position: relative; }
+
+.lang-label {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+  cursor: pointer;
+  transition: color 0.35s ease;
+}
+
+.lang:hover .lang-label,
+.lang:focus-within .lang-label { color: #f2edf8; }
+
+.lang-menu {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  transform: translateY(-0.35rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.8rem;
+  padding: 1.15rem 1.35rem;
+  min-width: 9.5rem;
+  max-height: 13rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--panel);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(195, 170, 245, 0.35) transparent;
+  z-index: 20;
+}
+
+.lang:hover .lang-menu,
+.lang:focus-within .lang-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-0.65rem);
+}
+
+.lang-menu button {
+  all: unset;
+  font-family: var(--sans);
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: var(--fog-dim);
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.lang-menu button:hover { color: #f2edf8; }
+.lang-menu button.active { color: var(--violet-light); }
+
+  </style>
+  <link rel="stylesheet" href="css/site-nav.css">
+  <link rel="stylesheet" href="css/site-lightbox.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="mast">
+      <a href="index.html" class="wordmark">Sia.L<span class="cn">刘沐语</span></a>
+      <nav class="top-nav" aria-label="Primary">
+        <div class="nav-item"><a href="index.html" data-i18n="home">Home</a></div>
+        <div class="nav-item"><a href="about.html" data-i18n="about">About</a></div>
+        <div class="nav-item">
+                    <a href="collection.html" class="nav-label" data-i18n="collection">Collection</a>
+          <div class="dropdown dropdown-collection">
+            <a href="anxiety-regulation.html">
+              <span data-i18n="anxiety">Anxiety Regulation</span>
+              <span class="dd-year">2026</span>
+            </a>
+            <a href="behind-the-scenes.html">
+              <span data-i18n="behindScenes">Behind the Scenes</span>
+              <span class="dd-year">2025</span>
+            </a>
+            <a href="dream-protection.html">
+              <span data-i18n="dreamProtection">Dream Protection</span>
+              <span class="dd-year">2025</span>
+            </a>
+            <a href="the-rhythm.html">
+              <span data-i18n="theRhythm">The Rhythm</span>
+              <span class="dd-year">2022</span>
+            </a>
+          </div>
+        </div>
+        <div class="nav-item">
+          <a href="research.html" class="nav-label" data-i18n="research">Research</a>
+          <div class="dropdown">
+            <a href="research.html#visual" data-i18n="visual">Photography</a>
+            <a href="research.html#daily" data-i18n="daily">Daily</a>
+          </div>
+        </div>
+
+        <div class="nav-item active">
+          <span class="nav-label" tabindex="0" data-i18n="archive">Archive</span>
+          <div class="dropdown">
+            <div class="dd-flyout">
+              <a href="artwork.html" class="dd-flyout-label" data-i18n="painting">Painting</a>
+              <div class="dd-flyout-menu" role="menu">
+                <a href="artwork.html#secret-garden" data-i18n="aw_garden">Secret Garden</a>
+                <a href="artwork.html#tears" data-i18n="aw_tears_nav">Tears</a>
+              </div>
+            </div>
+            <div class="dd-flyout">
+              <a href="early-collections.html" class="dd-flyout-label" data-i18n="early">Early Collections</a>
+              <div class="dd-flyout-menu" role="menu">
+                <a href="early-collections.html#heat" data-i18n="ec_chili">Heat</a>
+                <a href="early-collections.html#soliloquy" data-i18n="ec_soli">Soliloquy</a>
+                <a href="early-collections.html#copper" data-i18n="ec_copper">Copper</a>
+                <a href="early-collections.html#ember" data-i18n="ec_ember">Ember</a>
+                <a href="early-collections.html#lattice" data-i18n="ec_lattice">Lattice</a>
+                <a href="early-collections.html#echo" data-i18n="ec_echo">Echo</a>
+              </div>
+            </div>
+            <div class="dd-flyout">
+              <a href="installation.html" class="dd-flyout-label" data-i18n="installation">Installation</a>
+              <div class="dd-flyout-menu" role="menu">
+                <a href="installation.html#tianyuan-difang" data-i18n="inst_tianyuan">Round Heaven, Square Earth</a>
+                <a href="installation.html#cai-xian-yu-qi" data-i18n="inst_caixian">Material Before Form</a>
+                <a href="installation.html#yi-ju-jian-guang" data-i18n="inst_yankan">Light by Distance</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-item">
+          <a href="cv.html" class="nav-label" data-i18n="cv">CV</a>
+          <div class="dropdown">
+            <a href="cv.html#education" data-i18n="education">Education</a>
+            <a href="cv.html#experience" data-i18n="cv_experience">Experience</a>
+            <a href="cv.html#publications" data-i18n="publications">Publications</a>
+            <a href="cv.html#collaborations" data-i18n="collaborations">Collaborations</a>
+            <a href="cv.html#skills" data-i18n="cv_skills">Skills</a>
+          </div>
+        </div>
+        <div class="nav-item"><a href="contact.html" data-i18n="contact">Contact</a></div>
+      </nav>
+    </header>
+
+    <header class="archive-theme" id="early-top">
+      <h1 class="archive-theme__title" data-i18n="early">Early Collections</h1>
+      <p class="archive-theme__year">© 2021 — 2025 SIA LIU</p>
+      <p class="archive-theme__cat" data-i18n="inst_cat">Archive</p>
+      <p class="archive-theme__lead" data-i18n="ec_lead">Early wearable experiments — material, body and instinct before the later collections.</p>
+    </header>
+
+    <section class="archive-piece" id="heat" aria-label="Heat">
+      <header class="archive-piece__head">
+        <h2 class="archive-piece__title" data-i18n="ec_chili">Heat</h2>
+        <p class="archive-piece__year">© 2021 SIA LIU</p>
+        <p class="archive-piece__cat" data-i18n="ec_chili_cat">Wearable / mixed media</p>
+        <p class="archive-piece__lead" data-i18n="ec_chili_note">Heat, lace and silver — ornament as provocation.</p>
+      </header>
+
+      <figure class="ec-hero">
+        <img class="shot" src="images/early-collections/chili-01-necklace.png" alt="Heat — necklace with lace and beads" width="1024" height="682" decoding="async" fetchpriority="high">
+        <figcaption class="img-caption">
+          <p class="img-caption__title" data-i18n="ec_c1_title">Heat — Necklace, 2021</p>
+          <p data-i18n="ec_c1_type">Necklace</p>
+          <p data-i18n="ec_c1_mat">Silicone, plastic, lace, ink, beads, sewing thread</p>
+          <p data-i18n="ec_c1_size">180mm × 200mm</p>
+          <p data-i18n="ec_by">Designed and made by Sia Liu</p>
+        </figcaption>
+      </figure>
+
+      <div class="ec-duo" aria-label="Heat brooches">
+        <figure>
+          <img class="shot" src="images/early-collections/chili-02-brooch.png" alt="Heat — brooch with chains" width="1024" height="682" loading="lazy" decoding="async">
+          <figcaption class="img-caption">
+            <p class="img-caption__title" data-i18n="ec_c2_title">Heat — Brooch, 2021</p>
+            <p data-i18n="ec_c2_type">Brooch</p>
+            <p data-i18n="ec_c2_mat">Clay, spray paint, chains, chili, hair</p>
+            <p data-i18n="ec_c2_size">50mm × 120mm</p>
+            <p data-i18n="ec_by">Designed and made by Sia Liu</p>
+          </figcaption>
+        </figure>
+        <figure class="is-offset">
+          <img class="shot" src="images/early-collections/chili-04-brooch.png" alt="Heat — brooch with miniature cutlery" width="768" height="1024" loading="lazy" decoding="async">
+          <figcaption class="img-caption">
+            <p class="img-caption__title" data-i18n="ec_c4_title">Heat — Brooch, 2021</p>
+            <p data-i18n="ec_c4_type">Brooch</p>
+            <p data-i18n="ec_c4_mat">Clay, spray paint, chains, chili, hair</p>
+            <p data-i18n="ec_c4_size">50mm × 120mm</p>
+            <p data-i18n="ec_by">Designed and made by Sia Liu</p>
+          </figcaption>
+        </figure>
+      </div>
+
+      <figure class="ec-shoulder">
+        <img class="shot" src="images/early-collections/chili-03-shoulder.png" alt="Heat — shoulder ornament worn on white shirt" width="682" height="1024" loading="lazy" decoding="async">
+        <figcaption class="img-caption img-caption--compact">
+          <p class="img-caption__title" data-i18n="ec_c3_title">Heat — Shoulder ornament, 2021</p>
+          <p data-i18n="ec_c3_type">Shoulder ornament</p>
+          <p data-i18n="ec_c3_mat">Wool felt, ink, beads, thread</p>
+          <p data-i18n="ec_c3_size">200mm × 260mm</p>
+          <p data-i18n="ec_by">Designed and made by Sia Liu</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="archive-piece" id="soliloquy" aria-label="Soliloquy">
+      <header class="archive-piece__head">
+        <h2 class="archive-piece__title" data-i18n="ec_soli">Soliloquy</h2>
+        <p class="archive-piece__year">© 2021 SIA LIU</p>
+        <p class="archive-piece__cat" data-i18n="ec_soli_cat">Wearable / photography</p>
+        <p class="archive-piece__lead" data-i18n="ec_soli_note">The quiet struggle of adolescence — an inner dialogue worn on the body.</p>
+      </header>
+
+      <div class="ec-duo ec-soli-duo" aria-label="Soliloquy pieces 01–02">
+        <figure>
+          <img class="shot" src="images/early-collections/soliloquy-01.png" alt="Soliloquy — wool felt headpiece" width="682" height="1024" loading="lazy" decoding="async">
+          <figcaption class="img-caption">
+            <p class="img-caption__title" data-i18n="ec_soli1_title">Soliloquy I, 2021</p>
+            <p data-i18n="ec_soli1_type">Headpiece</p>
+            <p data-i18n="ec_soli1_mat">Wool felt</p>
+            <p data-i18n="ec_soli1_size">200mm × 100mm</p>
+            <p data-i18n="ec_by">Designed and made by Sia Liu</p>
+            <p data-i18n="inst_photo_wang">Photographer: enzofwang</p>
+          </figcaption>
+        </figure>
+        <figure>
+          <img class="shot" src="images/early-collections/soliloquy-02.png" alt="Soliloquy — soap and hemp rope piece" width="682" height="1024" loading="lazy" decoding="async">
+          <figcaption class="img-caption">
+            <p class="img-caption__title" data-i18n="ec_soli2_title">Soliloquy II, 2021</p>
+            <p data-i18n="ec_soli2_type">Body piece</p>
+            <p data-i18n="ec_soli2_mat">Coconut oil, soap base, hemp rope</p>
+            <p data-i18n="ec_soli2_size">150mm × 200mm</p>
+            <p data-i18n="ec_by">Designed and made by Sia Liu</p>
+            <p data-i18n="inst_photo_wang">Photographer: enzofwang</p>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="ec-soli-lower" aria-label="Soliloquy pieces 03–04">
+        <figure class="ec-soli-land">
+          <img class="shot" src="images/early-collections/soliloquy-03.png" alt="Soliloquy — paper, ink and foam board scene" width="1024" height="682" loading="lazy" decoding="async">
+          <figcaption class="img-caption">
+            <p class="img-caption__title" data-i18n="ec_soli3_title">Soliloquy III, 2021</p>
+            <p data-i18n="ec_soli3_type">Wearable / scene</p>
+            <p data-i18n="ec_soli3_mat">Paper, ink, foam board, spray paint</p>
+            <p data-i18n="ec_soli3_size">350mm × 280mm</p>
+            <p data-i18n="ec_by">Designed and made by Sia Liu</p>
+            <p data-i18n="inst_photo_wang">Photographer: enzofwang</p>
+          </figcaption>
+        </figure>
+        <figure class="ec-soli-port">
+          <img class="shot" src="images/early-collections/soliloquy-04.png" alt="Soliloquy — plate, tin and metal piece" width="682" height="1024" loading="lazy" decoding="async">
+          <figcaption class="img-caption">
+            <p class="img-caption__title" data-i18n="ec_soli4_title">Soliloquy IV, 2021</p>
+            <p data-i18n="ec_soli4_type">Arm piece</p>
+            <p data-i18n="ec_soli4_mat">Plate, tin, metal</p>
+            <p data-i18n="ec_soli4_size">160mm × 160mm</p>
+            <p data-i18n="ec_by">Designed and made by Sia Liu</p>
+            <p data-i18n="inst_photo_wang">Photographer: enzofwang</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="archive-piece" id="copper" aria-label="Copper">
+      <header class="archive-piece__head">
+        <h2 class="archive-piece__title" data-i18n="ec_copper">Copper</h2>
+        <p class="archive-piece__year">© 2023 SIA LIU</p>
+        <p class="archive-piece__cat" data-i18n="ec_copper_cat">Metalwork</p>
+        <p class="archive-piece__lead" data-i18n="ec_copper_note">Texture and patina — copper held as hairpin and bookmark.</p>
+      </header>
+
+      <div class="ec-duo ec-duo--copper" aria-label="Copper works">
+        <figure>
+          <img class="shot" src="images/early-collections/copper-01-hairpin.png" alt="Copper — hairpin with textured cuff" width="914" height="1024" loading="lazy" decoding="async">
+          <figcaption class="img-caption">
+            <p class="img-caption__title" data-i18n="ec_cu1_title">Copper — Hairpin, 2023</p>
+            <p data-i18n="ec_cu1_type">Hairpin</p>
+            <p data-i18n="ec_cu_mat">Copper</p>
+            <p data-i18n="ec_cu1_size">140mm × 65mm</p>
+            <p data-i18n="ec_by">Designed and made by Sia Liu</p>
+          </figcaption>
+        </figure>
+        <figure class="is-offset">
+          <img class="shot" src="images/early-collections/copper-02-bookmark.png" alt="Copper — bookmark on open book" width="768" height="1024" loading="lazy" decoding="async">
+          <figcaption class="img-caption">
+            <p class="img-caption__title" data-i18n="ec_cu2_title">Copper — Bookmark, 2023</p>
+            <p data-i18n="ec_cu2_type">Bookmark</p>
+            <p data-i18n="ec_cu_mat">Copper</p>
+            <p data-i18n="ec_cu2_size">35mm × 110mm</p>
+            <p data-i18n="ec_by">Designed and made by Sia Liu</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="archive-piece" id="ember" aria-label="Ember">
+      <header class="archive-piece__head">
+        <h2 class="archive-piece__title" data-i18n="ec_ember">Ember</h2>
+        <p class="archive-piece__year">© 2023 SIA LIU</p>
+        <p class="archive-piece__cat" data-i18n="ec_ember_cat">Necklace</p>
+        <p class="archive-piece__lead" data-i18n="ec_ember_note">Scorched paper and wire — a remnant held close to the body.</p>
+      </header>
+
+      <figure class="ec-pair" aria-label="Ember front and side">
+        <div class="ec-duo">
+          <img class="shot" src="images/early-collections/ember-01.png" alt="Ember — necklace on mini mannequin, front view" width="767" height="1024" loading="lazy" decoding="async">
+          <img class="shot is-offset" src="images/early-collections/ember-02.png" alt="Ember — necklace on mini mannequin, side view" width="768" height="1024" loading="lazy" decoding="async">
+        </div>
+        <figcaption class="img-caption">
+          <p class="img-caption__title" data-i18n="ec_em_title">Ember, 2023</p>
+          <p data-i18n="ec_ember_cat">Necklace</p>
+          <p data-i18n="ec_em_mat">Paper, metal wire</p>
+          <p data-i18n="ec_em_size">80mm × 50mm</p>
+          <p data-i18n="ec_by">Designed and made by Sia Liu</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="archive-piece" id="lattice" aria-label="Lattice">
+      <header class="archive-piece__head">
+        <h2 class="archive-piece__title" data-i18n="ec_lattice">Lattice</h2>
+        <p class="archive-piece__year">© 2024 SIA LIU</p>
+        <p class="archive-piece__cat" data-i18n="ec_lattice_cat">Mask / headpiece</p>
+        <p class="archive-piece__lead" data-i18n="ec_lattice_note">Suzhou lattice architecture worn as mask — paper lines pinned into structure on the face.</p>
+      </header>
+
+      <div class="ec-duo" aria-label="Lattice masks">
+        <figure>
+          <img class="shot" src="images/early-collections/lattice-01.png" alt="Lattice — mask on mannequin head, front" width="768" height="1024" loading="lazy" decoding="async">
+          <figcaption class="img-caption">
+            <p class="img-caption__title" data-i18n="ec_lat1_title">Lattice I, 2024</p>
+            <p data-i18n="ec_lat1_type">Mask</p>
+            <p data-i18n="ec_lat_mat">Cardstock, thumbtacks</p>
+            <p data-i18n="ec_lat1_size">240mm × 180mm</p>
+            <p data-i18n="ec_by">Designed and made by Sia Liu</p>
+          </figcaption>
+        </figure>
+        <figure class="is-offset">
+          <img class="shot" src="images/early-collections/lattice-02.png" alt="Lattice — mask on mannequin head, side" width="768" height="1024" loading="lazy" decoding="async">
+          <figcaption class="img-caption">
+            <p class="img-caption__title" data-i18n="ec_lat2_title">Lattice II, 2024</p>
+            <p data-i18n="ec_lat2_type">Mask / headpiece</p>
+            <p data-i18n="ec_lat_mat">Cardstock, thumbtacks</p>
+            <p data-i18n="ec_lat2_size">200mm × 160mm</p>
+            <p data-i18n="ec_by">Designed and made by Sia Liu</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="archive-piece" id="echo" aria-label="Echo">
+      <header class="archive-piece__head">
+        <h2 class="archive-piece__title" data-i18n="ec_echo">Echo</h2>
+        <p class="archive-piece__year">© 2025 SIA LIU</p>
+        <p class="archive-piece__cat" data-i18n="ec_echo_cat">Sustainable jewellery</p>
+        <p class="archive-piece__lead" data-i18n="ec_echo_note">Brass, recovered plastic and biomaterial — form as an echo of growth.</p>
+      </header>
+
+      <figure class="ec-work" aria-label="Echo waist ornament">
+        <div class="ec-echo-waist">
+          <div class="ec-echo-waist__stack">
+            <img class="shot" src="images/early-collections/echo-waist-02.png" alt="Echo — waist ornament held from the hand" width="1024" height="575" loading="lazy" decoding="async">
+            <img class="shot" src="images/early-collections/echo-waist-03.png" alt="Echo — waist ornament close detail" width="1024" height="575" loading="lazy" decoding="async">
+          </div>
+          <div class="ec-echo-waist__side">
+            <img class="shot" src="images/early-collections/echo-waist-01.png" alt="Echo — waist ornament worn at the hip" width="575" height="1024" loading="lazy" decoding="async">
+          </div>
+        </div>
+        <figcaption class="img-caption">
+          <p class="img-caption__title" data-i18n="ec_echo_w_title">Echo — Waist ornament, 2025</p>
+          <p data-i18n="ec_echo_w_type">Waist ornament</p>
+          <p data-i18n="ec_echo_mat">Brass, Type 2 plastic, biomaterial</p>
+          <p data-i18n="ec_echo_w_size">110mm × 320mm</p>
+          <p data-i18n="inst_by_photo">Designed, made and photographed by Sia Liu</p>
+        </figcaption>
+      </figure>
+
+      <figure class="ec-work" aria-label="Echo bracelet">
+        <div class="ec-trio">
+          <img class="shot" src="images/early-collections/echo-bracelet-01.png" alt="Echo — bracelet worn on wrist" width="575" height="1024" loading="lazy" decoding="async">
+          <img class="shot" src="images/early-collections/echo-bracelet-02.png" alt="Echo — bracelet side view" width="575" height="1024" loading="lazy" decoding="async">
+          <img class="shot" src="images/early-collections/echo-bracelet-03.png" alt="Echo — bracelet detail" width="575" height="1024" loading="lazy" decoding="async">
+        </div>
+        <figcaption class="img-caption">
+          <p class="img-caption__title" data-i18n="ec_echo_b_title">Echo — Bracelet, 2025</p>
+          <p data-i18n="ec_echo_b_type">Bracelet</p>
+          <p data-i18n="ec_echo_mat">Brass, Type 2 plastic, biomaterial</p>
+          <p data-i18n="ec_echo_b_size">90mm × 140mm</p>
+          <p data-i18n="inst_by_photo">Designed, made and photographed by Sia Liu</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <footer class="site-foot">
+      <div class="site-foot__rights">
+        <p class="site-foot__brand">© <span class="site-foot__year">2026</span> SIA LIU. <span data-i18n="foot_reserved">All Rights Reserved.</span></p>
+        <p data-i18n="foot_p1">All artworks, images, texts, and research materials presented on this website are original works created by SIA LIU and are protected by copyright.</p>
+        <p data-i18n="foot_p2">Unauthorised commercial use, reproduction, modification, or distribution is prohibited.</p>
+        <p data-i18n="foot_p3">For academic research, media features, or non-commercial purposes, please credit the artist and the original source.</p>
+      </div>
+      <div class="lang">
+        <span class="lang-label" tabindex="0"><span data-i18n="language">Language</span> · <span id="lang-code">EN</span></span>
+        <div class="lang-menu" role="listbox" aria-label="Language">
+          <button data-lang="en">English</button>
+          <button data-lang="zh">简体中文</button>
+          <button data-lang="ja">日本語</button>
+          <button data-lang="ko">한국어</button>
+          <button data-lang="fr">Français</button>
+          <button data-lang="it">Italiano</button>
+          <button data-lang="es">Español</button>
+          <button data-lang="de">Deutsch</button>
+          <button data-lang="pt">Português</button>
+          <button data-lang="nl">Nederlands</button>
+          <button data-lang="ru">Русский</button>
+          <button data-lang="tr">Türkçe</button>
+          <button data-lang="ar">العربية</button>
+          <button data-lang="th">ไทย</button>
+          <button data-lang="vi">Tiếng Việt</button>
+          <button data-lang="id">Bahasa Indonesia</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/site-ui.js"></script>
+  <script src="js/translations.v5.js"></script>
+</body>
+</html>

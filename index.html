@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sia.L 刘沐语 — Contemporary Jewellery Artist &amp; Designer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site-footer.css">
+  <style>
+@font-face {
+  font-family: "LiuMuyu";
+  src: url("fonts/liumuyu-hairline.ttf") format("truetype");
+  font-weight: 100;
+  font-display: swap;
+}
+
+:root {
+  --bg: #100A14;
+  --fog: #d9d2e2;
+  --fog-dim: rgba(226, 221, 234, 0.78);
+  --fog-soft: rgba(226, 221, 234, 0.52);
+  --violet-light: #c3aaf5;
+  --panel: rgba(16, 10, 20, 0.55);
+  --panel-blur: blur(14px);
+  --sans: "Jost", "Futura", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --serif: "Bodoni Moda", "Didot", "Bodoni 72", ui-serif, Georgia, serif;
+  --cn-serif: "LiuMuyu", "PingFang SC", "Hiragino Sans GB", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: auto;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 300;
+  background: var(--bg);
+  color: var(--fog);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- full-bleed image ---------- */
+.hero {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--bg);
+}
+
+.hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  animation: fade-soft 2.4s ease 0.05s both;
+}
+
+/* soft scrims where type overlaps the image, so text reads cleanly */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(10, 12, 10, 0.5) 0%, rgba(10, 12, 10, 0.18) 14%, transparent 26%),
+    linear-gradient(to top, rgba(10, 12, 10, 0.52) 0%, rgba(10, 12, 10, 0.16) 16%, transparent 30%);
+  opacity: 0;
+  animation: fade-soft 2.4s ease 0.05s both;
+}
+
+/* ---------- overlay layout ---------- */
+.overlay {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.25rem, 3vh, 2.25rem) clamp(1.25rem, 4vw, 3.5rem);
+}
+
+/* homepage only: scroll extension — compact copyright bar */
+.home-rights {
+  position: relative;
+  z-index: 1;
+  min-height: clamp(5.5rem, 14vh, 8rem);
+  display: flex;
+  align-items: flex-end;
+  padding:
+    clamp(1.25rem, 3vh, 2rem)
+    clamp(1.25rem, 4vw, 3.5rem)
+    clamp(1.25rem, 3vh, 2rem);
+  background: none;
+}
+
+.home-rights__panel {
+  width: min(52rem, 100%);
+  margin: 0;
+  padding: 1.05rem 1.25rem;
+  background: var(--panel);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  opacity: 0;
+  transform: translateY(1rem);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.home-rights.is-in .home-rights__panel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.home-rights__panel p {
+  font-size: 0.625rem;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  line-height: 1.65;
+  color: #ffffff;
+  margin: 0;
+}
+
+.home-rights__panel .home-rights__brand {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+
+.home-rights__panel .home-rights__body {
+  max-width: none;
+}
+
+@keyframes fade-soft {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fade-up-soft {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- top bar ---------- */
+.mast {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  opacity: 0;
+  animation: fade-up-soft 1.5s ease 0.35s both;
+}
+
+.wordmark {
+  font-family: var(--serif);
+  font-optical-sizing: auto;
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f2edf8;
+}
+
+.wordmark .cn {
+  font-family: var(--cn-serif);
+  font-size: 0.68em;
+  font-weight: 100;
+  letter-spacing: 0.5em;
+  color: rgba(242, 237, 248, 0.82);
+  margin-left: 1em;
+  vertical-align: 0.12em;
+}
+
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.55rem 1.45rem;
+}
+
+.nav-item {
+  position: relative;
+}
+
+.top-nav a,
+.nav-label {
+  position: relative;
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+  text-shadow: 0 1px 10px rgba(10, 12, 10, 0.45);
+  transition: color 0.35s ease;
+  cursor: pointer;
+}
+
+.nav-item > a::after,
+.nav-item > .nav-label::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -0.45em;
+  width: 100%;
+  height: 1px;
+  background: var(--violet-light);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+
+.nav-item:hover > a,
+.nav-item:focus-within > a,
+.nav-item:hover > .nav-label,
+.nav-item:focus-within > .nav-label {
+  color: #f2edf8;
+}
+
+.nav-item:hover > a::after,
+.nav-item:focus-within > a::after,
+.nav-item:hover > .nav-label::after,
+.nav-item:focus-within > .nav-label::after {
+  transform: scaleX(1);
+}
+
+/* ---------- dropdowns (unified with language panel) ---------- */
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, 0.35rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1.15rem 1.35rem;
+  min-width: max-content;
+  background: var(--panel);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+  z-index: 20;
+}
+
+.nav-item:hover > .dropdown,
+.nav-item:focus-within > .dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0.6rem);
+}
+
+.dropdown a {
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  color: var(--fog-dim);
+}
+
+.dropdown a:hover {
+  color: var(--violet-light);
+}
+
+
+/* Archive flyouts: one panel edge, no stacked translucent boxes */
+.dropdown:has(.dd-flyout) {
+  align-items: stretch;
+}
+
+.dd-flyout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+
+a.dd-flyout-label {
+  text-decoration: none;
+  color: var(--fog-dim);
+}
+
+.dd-flyout-label {
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+  cursor: pointer;
+  transition: color 0.35s ease;
+}
+
+.dd-flyout-label:hover,
+.dd-flyout:focus-within > .dd-flyout-label {
+  color: var(--violet-light);
+}
+
+.dd-flyout-menu {
+  position: absolute;
+  left: calc(100% + 0.4rem);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: max-content;
+  min-width: 7.5rem;
+  max-height: none;
+  padding: 1rem 1.15rem;
+  opacity: 0;
+  overflow: visible;
+  visibility: hidden;
+  /* Solid panel — avoids double-opacity overlap with parent dropdown */
+  background: #140e1a;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  transition: opacity 0.35s ease, visibility 0.35s;
+  z-index: 30;
+}
+
+.dd-flyout:hover > .dd-flyout-menu,
+.dd-flyout:focus-within > .dd-flyout-menu {
+  opacity: 1;
+  visibility: visible;
+}
+
+.dd-flyout-menu a {
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  text-align: left;
+  max-width: 14rem;
+  line-height: 1.45;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.dropdown-collection {
+  align-items: stretch;
+  min-width: 15rem;
+}
+
+.dropdown-collection a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.75rem;
+  width: 100%;
+  text-transform: none;
+  letter-spacing: 0.12em;
+}
+
+.dropdown-collection .dd-year {
+  flex-shrink: 0;
+  letter-spacing: 0.1em;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- bottom block ---------- */
+.base {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  opacity: 0;
+  animation: fade-up-soft 1.6s ease 0.55s both;
+}
+
+.base-copy {
+  max-width: 34rem;
+}
+
+.statement {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.05rem, 2vw, 1.5rem);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  color: #f2edf8;
+  margin: 0 0 0.9rem;
+}
+
+.identity {
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+  margin: 0;
+}
+
+/* ---------- language selector ---------- */
+.lang {
+  position: relative;
+}
+
+.lang-label {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+  text-shadow: 0 1px 10px rgba(10, 12, 10, 0.45);
+  cursor: pointer;
+  transition: color 0.35s ease;
+}
+
+.lang:hover .lang-label,
+.lang:focus-within .lang-label {
+  color: #f2edf8;
+}
+
+.lang-menu {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  transform: translateY(-0.35rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.8rem;
+  padding: 1.15rem 1.35rem;
+  min-width: 9.5rem;
+  max-height: 13rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--panel);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(195, 170, 245, 0.35) transparent;
+  z-index: 20;
+}
+
+.lang-menu::-webkit-scrollbar {
+  width: 3px;
+}
+
+.lang-menu::-webkit-scrollbar-thumb {
+  background: rgba(195, 170, 245, 0.35);
+}
+
+.lang-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lang:hover .lang-menu,
+.lang:focus-within .lang-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-0.65rem);
+}
+
+.lang-menu button {
+  all: unset;
+  font-family: var(--sans);
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: var(--fog-dim);
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.lang-menu button:hover {
+  color: #f2edf8;
+}
+
+.lang-menu button.active {
+  color: var(--violet-light);
+}
+
+/* ---------- mobile ---------- */
+@media (max-width: 760px) {
+  .mast {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .top-nav {
+    justify-content: flex-start;
+    gap: 0.7rem 1.3rem;
+  }
+
+  .base {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero img,
+  .hero::before,
+  .mast,
+  .base {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .home-rights__panel {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+  </style>
+  <link rel="stylesheet" href="css/site-nav.css">
+  <link rel="stylesheet" href="css/site-lightbox.css">
+</head>
+<body>
+  <div class="hero" aria-hidden="true">
+    <img src="images/hero-wide.jpg" alt="" decoding="async" fetchpriority="high">
+  </div>
+
+  <div class="overlay">
+    <header class="mast">
+      <div class="wordmark">Sia.L<span class="cn">刘沐语</span></div>
+      <nav class="top-nav" aria-label="Primary">
+        <div class="nav-item"><a href="index.html" data-i18n="home">Home</a></div>
+        <div class="nav-item"><a href="about.html" data-i18n="about">About</a></div>
+        <div class="nav-item">
+                    <a href="collection.html" class="nav-label" data-i18n="collection">Collection</a>
+          <div class="dropdown dropdown-collection">
+            <a href="anxiety-regulation.html">
+              <span data-i18n="anxiety">Anxiety Regulation</span>
+              <span class="dd-year">2026</span>
+            </a>
+            <a href="behind-the-scenes.html">
+              <span data-i18n="behindScenes">Behind the Scenes</span>
+              <span class="dd-year">2025</span>
+            </a>
+            <a href="dream-protection.html">
+              <span data-i18n="dreamProtection">Dream Protection</span>
+              <span class="dd-year">2025</span>
+            </a>
+            <a href="the-rhythm.html">
+              <span data-i18n="theRhythm">The Rhythm</span>
+              <span class="dd-year">2022</span>
+            </a>
+          </div>
+        </div>
+        <div class="nav-item">
+          <a href="research.html" class="nav-label" data-i18n="research">Research</a>
+          <div class="dropdown">
+            <a href="research.html#visual" data-i18n="visual">Photography</a>
+            <a href="research.html#daily" data-i18n="daily">Daily</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <span class="nav-label" tabindex="0" data-i18n="archive">Archive</span>
+          <div class="dropdown">
+            <div class="dd-flyout">
+              <a href="artwork.html" class="dd-flyout-label" data-i18n="painting">Painting</a>
+              <div class="dd-flyout-menu" role="menu">
+                <a href="artwork.html#secret-garden" data-i18n="aw_garden">Secret Garden</a>
+                <a href="artwork.html#tears" data-i18n="aw_tears_nav">Tears</a>
+              </div>
+            </div>
+            <div class="dd-flyout">
+              <a href="early-collections.html" class="dd-flyout-label" data-i18n="early">Early Collections</a>
+              <div class="dd-flyout-menu" role="menu">
+                <a href="early-collections.html#heat" data-i18n="ec_chili">Heat</a>
+                <a href="early-collections.html#soliloquy" data-i18n="ec_soli">Soliloquy</a>
+                <a href="early-collections.html#copper" data-i18n="ec_copper">Copper</a>
+                <a href="early-collections.html#ember" data-i18n="ec_ember">Ember</a>
+                <a href="early-collections.html#lattice" data-i18n="ec_lattice">Lattice</a>
+                <a href="early-collections.html#echo" data-i18n="ec_echo">Echo</a>
+              </div>
+            </div>
+            <div class="dd-flyout">
+              <a href="installation.html" class="dd-flyout-label" data-i18n="installation">Installation</a>
+              <div class="dd-flyout-menu" role="menu">
+                <a href="installation.html#tianyuan-difang" data-i18n="inst_tianyuan">Round Heaven, Square Earth</a>
+                <a href="installation.html#cai-xian-yu-qi" data-i18n="inst_caixian">Material Before Form</a>
+                <a href="installation.html#yi-ju-jian-guang" data-i18n="inst_yankan">Light by Distance</a>
+              </div>
+            </div>
+          </div>
+        </div>
+                <div class="nav-item">
+          <a href="cv.html" class="nav-label" data-i18n="cv">CV</a>
+          <div class="dropdown">
+            <a href="cv.html#education" data-i18n="education">Education</a>
+            <a href="cv.html#experience" data-i18n="cv_experience">Experience</a>
+            <a href="cv.html#publications" data-i18n="publications">Publications</a>
+            <a href="cv.html#collaborations" data-i18n="collaborations">Collaborations</a>
+            <a href="cv.html#skills" data-i18n="cv_skills">Skills</a>
+          </div>
+        </div>
+        <div class="nav-item"><a href="contact.html" data-i18n="contact">Contact</a></div>
+      </nav>
+    </header>
+
+    <footer class="base">
+      <div class="base-copy">
+        <p class="statement" data-i18n="statement">Revealing the unseen behind the visible.</p>
+        <p class="identity" data-i18n="identity">Contemporary Jewellery Artist &amp; Designer</p>
+      </div>
+      <div class="lang">
+        <span class="lang-label" tabindex="0"><span data-i18n="language">Language</span> · <span id="lang-code">EN</span></span>
+        <div class="lang-menu" role="listbox" aria-label="Language">
+          <button data-lang="en">English</button>
+          <button data-lang="zh">简体中文</button>
+          <button data-lang="ja">日本語</button>
+          <button data-lang="ko">한국어</button>
+          <button data-lang="fr">Français</button>
+          <button data-lang="it">Italiano</button>
+          <button data-lang="es">Español</button>
+          <button data-lang="de">Deutsch</button>
+          <button data-lang="pt">Português</button>
+          <button data-lang="nl">Nederlands</button>
+          <button data-lang="ru">Русский</button>
+          <button data-lang="tr">Türkçe</button>
+          <button data-lang="ar">العربية</button>
+          <button data-lang="th">ไทย</button>
+          <button data-lang="vi">Tiếng Việt</button>
+          <button data-lang="id">Bahasa Indonesia</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <section class="home-rights" id="home-rights" aria-label="Copyright">
+    <div class="home-rights__panel">
+      <p class="home-rights__brand">© <span class="site-foot__year">2026</span> SIA LIU. <span data-i18n="foot_reserved">All Rights Reserved.</span></p>
+      <p class="home-rights__body" data-i18n="foot_body">All artworks, images, texts, and research materials presented on this website are original works created by SIA LIU and are protected by copyright. Unauthorised commercial use, reproduction, modification, or distribution is prohibited. For academic research, media features, or non-commercial purposes, please credit the artist and the original source.</p>
+    </div>
+  </section>
+
+  <script src="js/site-ui.js"></script>
+  <script src="js/translations.v5.js"></script>
+  <script>
+    (function () {
+      var panel = document.getElementById('home-rights');
+      if (!panel || !('IntersectionObserver' in window)) {
+        if (panel) panel.classList.add('is-in');
+        return;
+      }
+      var io = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) panel.classList.add('is-in');
+          });
+        },
+        { threshold: 0.35 }
+      );
+      io.observe(panel);
+    })();
+  </script>
+</body>
+</html>

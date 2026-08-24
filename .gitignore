@@ -1,0 +1,28 @@
+.DS_Store
+**/.DS_Store
+
+.cursor/
+.venv-i18n/
+.venv-img/
+.py_pkgs/
+MateU-PPT/
+intern of backstage/
+attachments 2/
+scripts/
+
+中药项链/
+交互性装置/
+天圆地方（装置）/
+时间与限制/
+服装喷漆/
+眼泪，绘画/
+秘密花园，油画/
+装置/
+辣椒/
+过往绘画作品/
+铜/
+预科/
+
+__pycache__/
+*.pyc
+.Python

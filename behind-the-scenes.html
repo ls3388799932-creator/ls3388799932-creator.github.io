@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Behind the Scenes — Sia.L 刘沐语</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site-caption.css">
+  <link rel="stylesheet" href="css/site-footer.css">
+  <style>
+@font-face {
+  font-family: "LiuMuyu";
+  src: url("fonts/liumuyu-hairline.ttf") format("truetype");
+  font-weight: 100;
+  font-display: swap;
+}
+
+:root {
+  --bg: #100A14;
+  --fog: #d9d2e2;
+  --fog-dim: rgba(226, 221, 234, 0.78);
+  --fog-soft: rgba(226, 221, 234, 0.55);
+  --violet-light: #c3aaf5;
+  --panel: rgba(16, 10, 20, 0.55);
+  --panel-blur: blur(14px);
+  --rule: rgba(217, 210, 226, 0.14);
+  --sans: "Jost", "Futura", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --serif: "Bodoni Moda", "Didot", "Bodoni 72", ui-serif, Georgia, serif;
+  --cn-serif: "LiuMuyu", "PingFang SC", "Hiragino Sans GB", sans-serif;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 300;
+  background: var(--bg);
+  color: var(--fog);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.shell {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vh, 2.25rem) clamp(1.25rem, 4vw, 3.5rem) 4rem;
+}
+
+/* ---------- mast / nav ---------- */
+.mast {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: clamp(3rem, 8vh, 5.5rem);
+}
+
+.wordmark {
+  font-family: var(--serif);
+  font-optical-sizing: auto;
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f2edf8;
+}
+
+.wordmark .cn {
+  font-family: var(--cn-serif);
+  font-size: 0.68em;
+  font-weight: 100;
+  letter-spacing: 0.5em;
+  color: rgba(242, 237, 248, 0.82);
+  margin-left: 1em;
+  vertical-align: 0.12em;
+}
+
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.55rem 1.45rem;
+}
+
+.nav-item { position: relative; }
+
+.top-nav a,
+.nav-label {
+  position: relative;
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+  transition: color 0.35s ease;
+  cursor: pointer;
+}
+
+.nav-item > a::after,
+.nav-item > .nav-label::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -0.45em;
+  width: 100%;
+  height: 1px;
+  background: var(--violet-light);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+
+.nav-item:hover > a,
+.nav-item:focus-within > a,
+.nav-item:hover > .nav-label,
+.nav-item:focus-within > .nav-label { color: #f2edf8; }
+
+.nav-item:hover > a::after,
+.nav-item:focus-within > a::after,
+.nav-item:hover > .nav-label::after,
+.nav-item:focus-within > .nav-label::after { transform: scaleX(1); }
+
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, 0.35rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1.15rem 1.35rem;
+  min-width: max-content;
+  background: var(--panel);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+  z-index: 20;
+}
+
+.nav-item:hover > .dropdown,
+.nav-item:focus-within > .dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0.6rem);
+}
+
+.dropdown a {
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+}
+
+.dropdown a:hover { color: var(--violet-light); }
+
+
+/* Archive flyouts: one panel edge, no stacked translucent boxes */
+.dropdown:has(.dd-flyout) {
+  align-items: stretch;
+}
+
+.dd-flyout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+
+a.dd-flyout-label {
+  text-decoration: none;
+  color: var(--fog-dim);
+}
+
+.dd-flyout-label {
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+  cursor: pointer;
+  transition: color 0.35s ease;
+}
+
+.dd-flyout-label:hover,
+.dd-flyout:focus-within > .dd-flyout-label {
+  color: var(--violet-light);
+}
+
+.dd-flyout-menu {
+  position: absolute;
+  left: calc(100% + 0.4rem);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: max-content;
+  min-width: 7.5rem;
+  max-height: none;
+  padding: 1rem 1.15rem;
+  opacity: 0;
+  overflow: visible;
+  visibility: hidden;
+  /* Solid panel — avoids double-opacity overlap with parent dropdown */
+  background: #140e1a;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  transition: opacity 0.35s ease, visibility 0.35s;
+  z-index: 30;
+}
+
+.dd-flyout:hover > .dd-flyout-menu,
+.dd-flyout:focus-within > .dd-flyout-menu {
+  opacity: 1;
+  visibility: visible;
+}
+
+.dd-flyout-menu a {
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  text-align: left;
+  max-width: 14rem;
+  line-height: 1.45;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.dropdown-collection {
+  align-items: stretch;
+  min-width: 15rem;
+}
+
+.dropdown-collection a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.75rem;
+  width: 100%;
+  text-transform: none;
+  letter-spacing: 0.12em;
+}
+
+.dropdown-collection .dd-year {
+  flex-shrink: 0;
+  letter-spacing: 0.1em;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-item.is-collection > .nav-label {
+  color: #f2edf8;
+}
+
+.nav-item.is-collection > .nav-label::after {
+  transform: scaleX(1);
+}
+
+/* ---------- work header ---------- */
+.work-head {
+  max-width: 42rem;
+  margin: 0 0 clamp(2.5rem, 6vh, 4rem);
+  animation: fade-up 1.2s ease both;
+}
+
+.work-collection {
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--violet-light);
+  margin: 0 0 1.1rem;
+}
+
+.work-title {
+  font-family: var(--serif);
+  font-optical-sizing: auto;
+  font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.08;
+  color: #f2edf8;
+  margin: 0 0 1rem;
+}
+
+.work-year {
+  font-family: var(--serif);
+  font-optical-sizing: auto;
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: none;
+  color: rgba(242, 237, 248, 0.72);
+  margin: 0 0 0.85rem;
+}
+
+.work-category {
+  font-size: 0.68rem;
+  font-weight: 300;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(242, 237, 248, 0.55);
+  margin: 0 0 1.5rem;
+}
+
+.work-sub {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.9vw, 1.35rem);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  color: #f2edf8;
+  margin: 0;
+  max-width: 34rem;
+}
+
+.section-label,
+.part-title {
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--violet-light);
+  margin: 0;
+}
+
+.part-title {
+  margin: 0 0 1.1rem;
+}
+
+.part {
+  margin: 0 0 clamp(4rem, 10vh, 6.5rem);
+}
+
+.part-head {
+  margin: 0 0 clamp(1.75rem, 4vh, 2.5rem);
+}
+
+.part-text {
+  max-width: 40rem;
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+  color: var(--fog-dim);
+  margin: 0;
+}
+
+.part-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  max-width: 40rem;
+}
+
+.final-label {
+  margin: 0 0 clamp(1.75rem, 4vh, 2.5rem);
+}
+
+/* 02 Concept — dance stills */
+.concept-dance {
+  max-width: 48rem;
+  margin: clamp(2.25rem, 5vh, 3.5rem) 0 0;
+  animation: fade-up 1.3s ease 0.2s both;
+}
+
+.concept-dance .piece-pair {
+  max-width: 48rem;
+}
+
+.concept-dance > .img-caption {
+  margin-top: 1rem;
+  max-width: 16rem;
+}
+
+/* 03 Idea — runway sketches */
+.idea-sketches {
+  max-width: 58rem;
+  margin: clamp(2rem, 4.5vh, 3rem) 0 0;
+  animation: fade-up 1.3s ease 0.2s both;
+}
+
+.idea-sketches__plate--runway {
+  background: #f7f7f7;
+  padding: clamp(0.85rem, 2vw, 1.25rem);
+}
+
+.idea-sketches__runway {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* dark band between runway paper and hand papers */
+.idea-sketches__gap {
+  height: clamp(0.9rem, 2.2vh, 1.4rem);
+  background: transparent;
+  margin: 0;
+}
+
+/* two equal square papers — staggered, same paper tone as runway */
+.idea-sketches__hands {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  max-width: min(46rem, 100%);
+  margin: 0 auto;
+  align-items: start;
+}
+
+.idea-sketches__hands img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  background: #f7f7f7;
+}
+
+.idea-sketches__hands .is-a {
+  margin-top: clamp(1.5rem, 3.5vh, 2.5rem);
+}
+
+.idea-sketches__hands .is-b {
+  margin-top: 0;
+}
+
+.idea-sketches > .img-caption {
+  margin-top: 0.85rem;
+  max-width: 16rem;
+}
+
+@media (max-width: 760px) {
+  .idea-sketches__hands {
+    max-width: 100%;
+    gap: 0.85rem;
+  }
+  .idea-sketches__hands .is-a {
+    margin-top: clamp(1rem, 2.5vh, 1.6rem);
+  }
+}
+
+.concept-visual {
+  margin: clamp(1.75rem, 4vh, 2.75rem) 0 0;
+  max-width: 58rem;
+}
+
+.concept-visual img {
+  width: 100%;
+  height: auto;
+  background: #050308;
+}
+
+.concept-visual .img-caption {
+  margin-top: 1rem;
+}
+
+/* ---------- mind map ---------- */
+.mindmap {
+  max-width: 40rem;
+  margin: clamp(2.25rem, 5vh, 3.5rem) 0 0;
+  padding: 0;
+}
+
+.mindmap-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: var(--fog-dim);
+  line-height: 1.5;
+}
+
+.mindmap-flow .node {
+  color: var(--fog);
+}
+
+.mindmap-flow .rule {
+  display: inline-block;
+  width: 1.35rem;
+  height: 1px;
+  background: rgba(226, 221, 234, 0.45);
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.mindmap-branch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.mindmap-branch .rule-v {
+  display: block;
+  width: 1px;
+  height: 0.95rem;
+  background: rgba(226, 221, 234, 0.45);
+  margin-left: 0.55rem;
+}
+
+.mindmap-branch .sub {
+  color: var(--fog-dim);
+}
+
+/* ---------- material 2×3 ---------- */
+.material-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(0.9rem, 2vw, 1.35rem);
+  max-width: 58rem;
+  margin: clamp(1.75rem, 4vh, 2.75rem) 0 0;
+}
+
+.material-card {
+  margin: 0;
+  min-width: 0;
+}
+
+.material-frame {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #1a1420;
+}
+
+.material-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.material-card .img-caption--step {
+  margin-top: 0.65rem;
+}
+
+/* ---------- development (silky fade + white plateau) ---------- */
+.part-develop {
+  --dev-pad-x: clamp(1.25rem, 4vw, 3.5rem);
+  --dev-white: #ffffff;
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  margin-bottom: 0;
+  padding: 0;
+  background: var(--bg);
+}
+
+.part-develop .part-inner {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.part-develop .dev-head {
+  box-sizing: border-box;
+  width: min(72rem, 100%);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 6vh, 4rem) var(--dev-pad-x) 0;
+}
+
+.part-develop .part-title {
+  color: var(--violet-light);
+  margin: 0;
+}
+
+/* short fade: dense lavender steps; oklab when supported */
+.dev-fade-in {
+  height: clamp(2.75rem, 6.5vh, 4.25rem);
+  background: linear-gradient(
+    180deg,
+    #100a14 0%,
+    #1a1422 12%,
+    #2a2234 24%,
+    #3f354c 36%,
+    #5a4d66 48%,
+    #7a6b88 60%,
+    #9e8eaa 72%,
+    #c4b7cc 82%,
+    #e2dae8 90%,
+    #f3eff6 95%,
+    #faf8fb 98%,
+    #ffffff 100%
+  );
+  background: linear-gradient(
+    180deg in oklab,
+    #100a14 0%,
+    #1a1422 12%,
+    #2a2234 24%,
+    #3f354c 36%,
+    #5a4d66 48%,
+    #7a6b88 60%,
+    #9e8eaa 72%,
+    #c4b7cc 82%,
+    #e2dae8 90%,
+    #f3eff6 95%,
+    #faf8fb 98%,
+    #ffffff 100%
+  );
+}
+
+.dev-plateau {
+  background: #ffffff;
+  padding: 0.35rem 0 0.5rem;
+}
+
+.dev-compose {
+  box-sizing: border-box;
+  width: min(58rem, calc(100vw - 2 * var(--dev-pad-x)));
+  margin: 0 auto 0 max(var(--dev-pad-x), calc((100vw - 72rem) / 2 + var(--dev-pad-x)));
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.75rem, 4vh, 3rem);
+}
+
+.dev-compose figure {
+  margin: 0;
+  background: transparent;
+}
+
+.dev-compose img {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: transparent;
+}
+
+.dev-board {
+  width: 100%;
+}
+
+.dev-board .img-caption {
+  margin-top: 1rem;
+}
+
+.dev-forms {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 0.85fr 0.7fr;
+  gap: clamp(0.85rem, 2vw, 1.5rem);
+  align-items: end;
+}
+
+.dev-forms figure {
+  min-width: 0;
+}
+
+.dev-forms img {
+  width: 100%;
+  height: auto;
+}
+
+.dev-pattern {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 3.5vh, 2.5rem);
+}
+
+.dev-story {
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.dev-pattern .img-caption {
+  margin-top: 0.25rem;
+}
+
+.dev-fade-out {
+  min-height: clamp(7.5rem, 16vh, 11rem);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(1.5rem, 3.5vh, 2.5rem) 0 clamp(3.5rem, 9vh, 5.5rem);
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #faf8fb 4%,
+    #f3eff6 10%,
+    #e2dae8 18%,
+    #c4b7cc 28%,
+    #9e8eaa 40%,
+    #7a6b88 52%,
+    #5a4d66 64%,
+    #3f354c 74%,
+    #2a2234 84%,
+    #1a1422 92%,
+    #100a14 100%
+  );
+  background: linear-gradient(
+    180deg in oklab,
+    #ffffff 0%,
+    #faf8fb 4%,
+    #f3eff6 10%,
+    #e2dae8 18%,
+    #c4b7cc 28%,
+    #9e8eaa 40%,
+    #7a6b88 52%,
+    #5a4d66 64%,
+    #3f354c 74%,
+    #2a2234 84%,
+    #1a1422 92%,
+    #100a14 100%
+  );
+}
+
+.part-develop .part-text.is-closing {
+  box-sizing: border-box;
+  width: min(40rem, calc(100vw - 2 * var(--dev-pad-x)));
+  max-width: 40rem;
+  margin: 0 auto 0 max(var(--dev-pad-x), calc((100vw - 72rem) / 2 + var(--dev-pad-x)));
+  padding: 0;
+  color: #100a14;
+}
+
+.research-row {
+  display: grid;
+  grid-template-columns: 1fr 0.92fr 1.15fr;
+  gap: clamp(1.1rem, 2.4vw, 1.75rem);
+  align-items: start;
+  max-width: 58rem;
+  margin: clamp(1.75rem, 4vh, 2.75rem) 0 0;
+}
+
+.research-card {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.research-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+  vertical-align: top;
+}
+
+/* research caption spacing uses shared .img-caption--research */
+
+/* ---------- top pair: wear (main) + plant (secondary) ---------- */
+.top-pair {
+  display: grid;
+  grid-template-columns: 1.45fr 0.82fr;
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+  align-items: end;
+  max-width: 58rem;
+  margin: 0 0 clamp(2.5rem, 6vh, 4rem);
+  animation: fade-up 1.3s ease 0.12s both;
+}
+
+.top-main,
+.top-side {
+  margin: 0;
+  min-width: 0;
+}
+
+.top-main img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center;
+}
+
+.top-side img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center;
+}
+
+.top-pair .img-caption {
+  margin-top: 1rem;
+}
+
+/* ---------- intro ---------- */
+.intro {
+  max-width: 38rem;
+  margin: 0 0 clamp(3rem, 8vh, 5rem);
+  animation: fade-up 1.3s ease 0.2s both;
+}
+
+.intro p {
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+  color: var(--fog-dim);
+  margin: 0;
+}
+
+/* ---------- studio: left main + two stacked details ---------- */
+.studio-block {
+  max-width: 56rem;
+  margin: 0 0 clamp(4rem, 10vh, 6.5rem);
+  animation: fade-up 1.3s ease 0.28s both;
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.95fr;
+  grid-template-rows: 1fr 1fr;
+  gap: clamp(0.75rem, 1.8vw, 1.1rem);
+  aspect-ratio: 5 / 4;
+}
+
+.studio-main {
+  grid-row: 1 / 3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background: #f4f1ec;
+}
+
+.studio-grid .studio-side {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background: #f4f1ec;
+  min-height: 0;
+}
+
+.studio-block .img-caption {
+  margin-top: 1rem;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(0.55rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- footer (layout shell; type in site-footer.css) ---------- */
+.site-foot .lang {
+  flex-shrink: 0;
+}
+
+.lang { position: relative; }
+
+.lang-label {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--fog-dim);
+  cursor: pointer;
+  transition: color 0.35s ease;
+}
+
+.lang:hover .lang-label,
+.lang:focus-within .lang-label { color: #f2edf8; }
+
+.lang-menu {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  transform: translateY(-0.35rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.8rem;
+  padding: 1.15rem 1.35rem;
+  min-width: 9.5rem;
+  max-height: 13rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--panel);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(195, 170, 245, 0.35) transparent;
+  z-index: 20;
+}
+
+.lang:hover .lang-menu,
+.lang:focus-within .lang-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-0.65rem);
+}
+
+.lang-menu button {
+  all: unset;
+  font-family: var(--sans);
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: var(--fog-dim);
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.lang-menu button:hover { color: #f2edf8; }
+.lang-menu button.active { color: var(--violet-light); }
+
+@media (max-width: 760px) {
+  .mast { flex-direction: column; gap: 1rem; }
+  .top-nav { justify-content: flex-start; gap: 0.7rem 1.3rem; }
+  .top-pair {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .studio-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    aspect-ratio: auto;
+  }
+  .studio-main {
+    grid-row: auto;
+    aspect-ratio: 3 / 4;
+  }
+  .studio-grid .studio-side {
+    aspect-ratio: 3 / 4;
+  }
+  .research-row {
+    grid-template-columns: 1fr;
+  }
+  .material-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+  }
+  .mindmap-flow {
+    font-size: 0.72rem;
+  }
+  .dev-forms {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .dev-story {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-head,
+  .top-pair,
+  .intro,
+  .studio-block {
+    animation: none;
+  }
+}
+  
+/* ---------- The Rhythm piece blocks ---------- */
+.hero-single {
+  max-width: 58rem;
+  margin: 0 0 clamp(3.25rem, 8vh, 5rem);
+  display: grid;
+  grid-template-columns: auto minmax(10rem, 14rem);
+  grid-template-rows: 1fr auto;
+  column-gap: clamp(0.85rem, 2vw, 1.35rem);
+  align-items: end;
+  animation: fade-up 1.3s ease 0.12s both;
+}
+
+.hero-single img {
+  grid-row: 1 / 3;
+  grid-column: 1;
+  width: min(40rem, 100%);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero-single .img-caption {
+  grid-row: 2;
+  grid-column: 2;
+  align-self: end;
+  margin: 0;
+  max-width: 14rem;
+}
+
+.piece-block {
+  max-width: 58rem;
+  margin: 0 0 clamp(3rem, 7vh, 4.5rem);
+  animation: fade-up 1.3s ease 0.2s both;
+}
+
+.piece-block .piece-pair,
+.piece-block .piece-triple,
+.piece-block .piece-asymmetric {
+  width: 100%;
+}
+
+.piece-block > .img-caption {
+  margin-top: 1rem;
+  margin-left: 0;
+  padding-left: 0;
+}
+
+/* piece 1 — staggered portraits (one small, one large) */
+.piece-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(0.9rem, 2.2vw, 1.5rem);
+  align-items: start;
+  max-width: 52rem;
+}
+
+.piece-pair .is-small {
+  width: 88%;
+  margin-top: clamp(2.2rem, 5.5vh, 4rem);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center;
+}
+
+.piece-pair .is-large {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center 20%;
+  margin-top: 0;
+}
+
+.piece-triple {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1.5rem, 3.5vw, 2.5rem);
+  max-width: 58rem;
+  width: 100%;
+}
+
+.piece-triple img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* piece 3 — staggered scale (restored) */
+.piece-asymmetric {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(0.9rem, 2.2vw, 1.5rem);
+  align-items: start;
+  max-width: 58rem;
+}
+
+.piece-asymmetric .is-small {
+  width: 82%;
+  margin-top: clamp(2.5rem, 6vh, 4.5rem);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center;
+}
+
+.piece-asymmetric .is-large {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: center;
+  margin-top: 0;
+}
+
+.piece-block .img-caption {
+  margin-top: 1rem;
+  margin-left: 0;
+  max-width: 16rem;
+}
+
+@media (max-width: 760px) {
+  .piece-triple {
+    grid-template-columns: 1fr;
+    max-width: 100%;
+  }
+  .piece-pair {
+    max-width: 100%;
+    grid-template-columns: 1fr;
+  }
+  .piece-pair .is-small {
+    width: 82%;
+    margin-top: clamp(1.25rem, 3vh, 2rem);
+  }
+  .piece-asymmetric {
+    grid-template-columns: 1fr;
+  }
+  .hero-single {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+  }
+  .hero-single img {
+    grid-row: auto;
+    grid-column: auto;
+    width: 100%;
+  }
+  .hero-single .img-caption {
+    grid-row: auto;
+    grid-column: auto;
+    justify-self: end;
+    margin-top: 1rem;
+  }
+  .piece-asymmetric .is-small {
+    width: 70%;
+    margin-top: clamp(1.25rem, 3vh, 2rem);
+  }
+}
+
+
+/* Behind the Scenes — Statement / Diffusion markers inside 01 */
+.final-group {
+  margin: 0 0 clamp(3.5rem, 9vh, 5.5rem);
+}
+
+.piece-kind {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.8vw, 1.28rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: rgba(242, 237, 248, 0.9);
+  margin: 0 0 clamp(1.5rem, 3.5vh, 2.25rem);
+}
+
+/* Statement — vertical stagger; each frame ≤ cover (40rem) */
+.piece-block--statement {
+  max-width: 58rem;
+  width: 100%;
+}
+
+.piece-editorial {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.25rem, 5.5vh, 3.75rem);
+  width: 100%;
+}
+
+.piece-editorial img {
+  display: block;
+  max-width: 40rem; /* never larger than cover */
+  width: min(40rem, 100%);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.piece-editorial img:nth-child(1) {
+  align-self: flex-start;
+  width: min(38rem, 100%);
+}
+
+.piece-editorial img:nth-child(2) {
+  align-self: flex-end;
+  width: min(36rem, 92%);
+}
+
+.piece-editorial img:nth-child(3) {
+  align-self: flex-start;
+  width: min(40rem, 100%);
+  margin-left: clamp(0rem, 3vw, 2.5rem);
+}
+
+.piece-block--statement > .img-caption {
+  margin-top: 1.15rem;
+  max-width: 18rem;
+}
+
+/* Diffusion — three pieces spread on one line */
+.diffusion-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(2.5rem, 5.5vw, 4.75rem);
+  max-width: none;
+  width: 100%;
+  align-items: start;
+}
+
+.diffusion-card {
+  margin: 0;
+  min-width: 0;
+}
+
+.diffusion-card img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center;
+}
+
+.diffusion-card .img-caption {
+  margin-top: 0.9rem;
+  max-width: 100%;
+}
+
+@media (max-width: 760px) {
+  .diffusion-grid {
+    grid-template-columns: 1fr;
+    max-width: 22rem;
+  }
+}
+
+/* 02 Call Sheet — spread board, smaller frames, airy negative space */
+.call-sheet .part-head {
+  margin: 0 0 clamp(1.5rem, 3.5vh, 2.25rem);
+}
+
+.call-board {
+  width: 100%;
+  max-width: none;
+  margin: clamp(2.5rem, 6vh, 4rem) 0 0;
+  animation: fade-up 1.3s ease 0.2s both;
+}
+
+.call-board__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: auto auto auto;
+  column-gap: clamp(2rem, 6vw, 4.5rem);
+  row-gap: clamp(1.25rem, 3vh, 2rem);
+  align-items: start;
+  width: 100%;
+}
+
+.call-board__grid img {
+  display: block;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* side stack — left, compact */
+.call-board__grid .is-upper {
+  grid-column: 1;
+  grid-row: 1;
+  width: min(14rem, 72%);
+  justify-self: start;
+  margin-top: clamp(1.5rem, 4vh, 3rem);
+}
+
+.call-board__grid .is-lower {
+  grid-column: 1;
+  grid-row: 2;
+  width: min(16rem, 80%);
+  justify-self: end;
+  margin-top: clamp(0.75rem, 2vh, 1.5rem);
+}
+
+/* lead — right, smaller than 01, with room to breathe */
+.call-board__grid .is-lead {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: min(26rem, 100%);
+  max-width: 26rem;
+  justify-self: end;
+}
+
+.call-board__grid .img-caption {
+  grid-column: 1;
+  grid-row: 3;
+  margin-top: 0.25rem;
+  max-width: 16rem;
+  justify-self: start;
+}
+
+@media (max-width: 760px) {
+  .call-board__grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1rem;
+    row-gap: 0.85rem;
+  }
+  .call-board__grid .is-lead {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    width: min(22rem, 88%);
+    max-width: 22rem;
+    justify-self: end;
+  }
+  .call-board__grid .is-upper {
+    grid-column: 1;
+    grid-row: 2;
+    width: 78%;
+    margin-top: 0.5rem;
+  }
+  .call-board__grid .is-lower {
+    grid-column: 2;
+    grid-row: 2;
+    width: 86%;
+    margin-top: clamp(1.75rem, 4vh, 2.75rem);
+  }
+  .call-board__grid .img-caption {
+    grid-column: 1 / 3;
+    grid-row: 3;
+    margin-top: 0.75rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .piece-editorial {
+    gap: 1.25rem;
+  }
+  .piece-editorial img:nth-child(1),
+  .piece-editorial img:nth-child(2),
+  .piece-editorial img:nth-child(3) {
+    width: min(40rem, 100%);
+    margin-left: 0;
+  }
+  .piece-editorial img:nth-child(1) { align-self: flex-start; width: 92%; }
+  .piece-editorial img:nth-child(2) { align-self: flex-end; width: 88%; }
+  .piece-editorial img:nth-child(3) { align-self: flex-start; width: 100%; }
+}
+
+  </style>
+  <link rel="stylesheet" href="css/site-nav.css">
+  <link rel="stylesheet" href="css/site-lightbox.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="mast">
+      <a href="index.html" class="wordmark">Sia.L<span class="cn">刘沐语</span></a>
+      <nav class="top-nav" aria-label="Primary">
+        <div class="nav-item"><a href="index.html" data-i18n="home">Home</a></div>
+        <div class="nav-item"><a href="about.html" data-i18n="about">About</a></div>
+        <div class="nav-item is-collection">
+                    <a href="collection.html" class="nav-label" data-i18n="collection">Collection</a>
+          <div class="dropdown dropdown-collection">
+            <a href="anxiety-regulation.html">
+              <span data-i18n="anxiety">Anxiety Regulation</span>
+              <span class="dd-year">2026</span>
+            </a>
+            <a href="behind-the-scenes.html">
+              <span data-i18n="behindScenes">Behind the Scenes</span>
+              <span class="dd-year">2025</span>
+            </a>
+            <a href="dream-protection.html">
+              <span data-i18n="dreamProtection">Dream Protection</span>
+              <span class="dd-year">2025</span>
+            </a>
+            <a href="the-rhythm.html">
+              <span data-i18n="theRhythm">The Rhythm</span>
+              <span class="dd-year">2022</span>
+            </a>
+          </div>
+        </div>
+        <div class="nav-item">
+          <a href="research.html" class="nav-label" data-i18n="research">Research</a>
+          <div class="dropdown">
+            <a href="research.html#visual" data-i18n="visual">Photography</a>
+            <a href="research.html#daily" data-i18n="daily">Daily</a>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <span class="nav-label" tabindex="0" data-i18n="archive">Archive</span>
+          <div class="dropdown">
+            <div class="dd-flyout">
+              <a href="artwork.html" class="dd-flyout-label" data-i18n="painting">Painting</a>
+              <div class="dd-flyout-menu" role="menu">
+                <a href="artwork.html#secret-garden" data-i18n="aw_garden">Secret Garden</a>
+                <a href="artwork.html#tears" data-i18n="aw_tears_nav">Tears</a>
+              </div>
+            </div>
+            <div class="dd-flyout">
+              <a href="early-collections.html" class="dd-flyout-label" data-i18n="early">Early Collections</a>
+              <div class="dd-flyout-menu" role="menu">
+                <a href="early-collections.html#heat" data-i18n="ec_chili">Heat</a>
+                <a href="early-collections.html#soliloquy" data-i18n="ec_soli">Soliloquy</a>
+                <a href="early-collections.html#copper" data-i18n="ec_copper">Copper</a>
+                <a href="early-collections.html#ember" data-i18n="ec_ember">Ember</a>
+                <a href="early-collections.html#lattice" data-i18n="ec_lattice">Lattice</a>
+                <a href="early-collections.html#echo" data-i18n="ec_echo">Echo</a>
+              </div>
+            </div>
+            <div class="dd-flyout">
+              <a href="installation.html" class="dd-flyout-label" data-i18n="installation">Installation</a>
+              <div class="dd-flyout-menu" role="menu">
+                <a href="installation.html#tianyuan-difang" data-i18n="inst_tianyuan">Round Heaven, Square Earth</a>
+                <a href="installation.html#cai-xian-yu-qi" data-i18n="inst_caixian">Material Before Form</a>
+                <a href="installation.html#yi-ju-jian-guang" data-i18n="inst_yankan">Light by Distance</a>
+              </div>
+            </div>
+          </div>
+        </div>
+                <div class="nav-item">
+          <a href="cv.html" class="nav-label" data-i18n="cv">CV</a>
+          <div class="dropdown">
+            <a href="cv.html#education" data-i18n="education">Education</a>
+            <a href="cv.html#experience" data-i18n="cv_experience">Experience</a>
+            <a href="cv.html#publications" data-i18n="publications">Publications</a>
+            <a href="cv.html#collaborations" data-i18n="collaborations">Collaborations</a>
+            <a href="cv.html#skills" data-i18n="cv_skills">Skills</a>
+          </div>
+        </div>
+        <div class="nav-item"><a href="contact.html" data-i18n="contact">Contact</a></div>
+      </nav>
+    </header>
+
+    <header class="work-head">
+      <h1 class="work-title" data-i18n="behindScenes">Behind the Scenes</h1>
+      <p class="work-year">© <span class="site-foot__year">2025</span> SIA LIU</p>
+      <p class="work-category" data-i18n="workCategory">Contemporary Jewellery</p>
+      <p class="work-sub" data-i18n="bts_open">The Invisible Labour of Fashion.</p>
+    </header>
+
+    <section class="part" id="final-shooting" aria-label="The Work">
+      <p class="part-title section-label final-label" data-i18n="bts_final">01. The Work</p>
+
+      <figure class="hero-single" aria-label="Cover">
+        <img src="images/behind-the-scenes/cover.jpg" alt="Behind the Scenes — project cover" width="2240" height="2800" decoding="async" fetchpriority="high">
+        <figcaption class="img-caption">
+          <p class="img-caption__title" data-i18n="bts_cover_title">Behind the Scenes, 2025</p>
+          <p data-i18n="bts_cover_type">Cover</p>
+          <p data-i18n="bts_by">Designed and made by Sia Liu</p>
+          <p data-i18n="bts_photo">Photographer: Ovannae</p>
+        </figcaption>
+      </figure>
+
+      <div class="final-group" aria-label="Statement Piece">
+        <p class="piece-kind" data-i18n="bts_statement_label">Statement Piece</p>
+        <figure class="piece-block piece-block--statement">
+          <div class="piece-editorial">
+            <img src="images/behind-the-scenes/statement-a.jpg" alt="Statement Piece editorial view" width="2240" height="2800" loading="lazy" decoding="async">
+            <img src="images/behind-the-scenes/statement-b.jpg" alt="Statement Piece three-quarter view" width="2239" height="2800" loading="lazy" decoding="async">
+            <img src="images/behind-the-scenes/statement-c.jpg" alt="Statement Piece profile view" width="2240" height="2800" loading="lazy" decoding="async">
+          </div>
+          <figcaption class="img-caption">
+            <p class="img-caption__title" data-i18n="bts_st_title">Statement Piece, 2025</p>
+            <p data-i18n="bts_st_size">550mm × 450mm</p>
+            <p data-i18n="bts_st_mat">Plastic, brass, makeup tools, hangers, wool yarn</p>
+            <p data-i18n="bts_by">Designed and made by Sia Liu</p>
+            <p data-i18n="bts_photo">Photographer: Ovannae</p>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="final-group" aria-label="Diffusion Pieces">
+        <p class="piece-kind" data-i18n="bts_diffusion_label">Diffusion Pieces</p>
+        <div class="diffusion-grid">
+          <figure class="diffusion-card">
+            <img src="images/behind-the-scenes/diffusion-a.jpg" alt="Hatpin diffusion piece" width="1866" height="2800" loading="lazy" decoding="async">
+            <figcaption class="img-caption">
+              <p class="img-caption__title" data-i18n="bts_hatpin_title">Hatpin, 2025</p>
+              <p data-i18n="bts_hatpin_kind">Diffusion Piece</p>
+              <p data-i18n="bts_hatpin_size">160mm × 40mm</p>
+              <p data-i18n="bts_df_mat">Brass, pewter, etching</p>
+              <p data-i18n="bts_by">Designed and made by Sia Liu</p>
+            </figcaption>
+          </figure>
+          <figure class="diffusion-card">
+            <img src="images/behind-the-scenes/diffusion-b.jpg" alt="Bracelet diffusion piece" width="1866" height="2800" loading="lazy" decoding="async">
+            <figcaption class="img-caption">
+              <p class="img-caption__title" data-i18n="bts_bracelet_title">Bracelet, 2025</p>
+              <p data-i18n="bts_bracelet_kind">Diffusion Piece</p>
+              <p data-i18n="bts_bracelet_size">180mm × 48mm</p>
+              <p data-i18n="bts_df_mat">Brass, pewter, etching</p>
+              <p data-i18n="bts_by">Designed and made by Sia Liu</p>
+            </figcaption>
+          </figure>
+          <figure class="diffusion-card">
+            <img src="images/behind-the-scenes/diffusion-c.jpg" alt="Brooch diffusion piece" width="1866" height="2800" loading="lazy" decoding="async">
+            <figcaption class="img-caption">
+              <p class="img-caption__title" data-i18n="bts_brooch_title">Brooch, 2025</p>
+              <p data-i18n="bts_brooch_kind">Diffusion Piece</p>
+              <p data-i18n="bts_brooch_size">100mm × 48mm</p>
+              <p data-i18n="bts_df_mat">Brass, pewter, etching</p>
+              <p data-i18n="bts_by">Designed and made by Sia Liu</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="part call-sheet" id="call-sheet" aria-label="Call Sheet">
+      <div class="part-head">
+        <h2 class="part-title" data-i18n="bts_call">02. Call Sheet</h2>
+      </div>
+      <div class="part-stack">
+        <p class="part-text" data-i18n="bts_c1">Fashion’s surface depends on labour that rarely appears on the runway.</p>
+        <p class="part-text" data-i18n="bts_c2">Behind the Scenes turns backstage tools into jewellery — Statement and Diffusion worn as one system.</p>
+        <p class="part-text" data-i18n="bts_c3">At Central Saint Martins (UAL), the full set is worn among show props — where fashion is prepared, not performed.</p>
+      </div>
+      <figure class="call-board" aria-label="Central Saint Martins backstage">
+        <div class="call-board__grid">
+          <img class="is-upper" src="images/behind-the-scenes/call-b.jpg" alt="Adjusting headpiece backstage at Central Saint Martins" width="2240" height="2800" loading="lazy" decoding="async">
+          <img class="is-lower" src="images/behind-the-scenes/call-c.jpg" alt="Seated backstage at Central Saint Martins wearing the full set" width="2240" height="2800" loading="lazy" decoding="async">
+          <img class="is-lead" src="images/behind-the-scenes/call-a.jpg" alt="Full look worn backstage at Central Saint Martins among show props" width="2240" height="2800" loading="lazy" decoding="async">
+          <figcaption class="img-caption">
+            <p class="img-caption__title" data-i18n="bts_call_title">Backstage, Central Saint Martins (UAL), 2025</p>
+            <p data-i18n="bts_call_wear">Wearing Statement Piece &amp; Diffusion Pieces</p>
+            <p data-i18n="bts_by">Designed and made by Sia Liu</p>
+          </figcaption>
+        </div>
+      </figure>
+    </section>
+
+    <footer class="site-foot">
+      <div class="site-foot__rights">
+        <p class="site-foot__brand">© <span class="site-foot__year">2026</span> SIA LIU. <span data-i18n="foot_reserved">All Rights Reserved.</span></p>
+        <p data-i18n="foot_p1">All artworks, images, texts, and research materials presented on this website are original works created by SIA LIU and are protected by copyright.</p>
+        <p data-i18n="foot_p2">Unauthorised commercial use, reproduction, modification, or distribution is prohibited.</p>
+        <p data-i18n="foot_p3">For academic research, media features, or non-commercial purposes, please credit the artist and the original source.</p>
+      </div>
+      <div class="lang">
+        <span class="lang-label" tabindex="0"><span data-i18n="language">Language</span> · <span id="lang-code">EN</span></span>
+        <div class="lang-menu" role="listbox" aria-label="Language">
+          <button data-lang="en">English</button>
+          <button data-lang="zh">简体中文</button>
+          <button data-lang="ja">日本語</button>
+          <button data-lang="ko">한국어</button>
+          <button data-lang="fr">Français</button>
+          <button data-lang="it">Italiano</button>
+          <button data-lang="es">Español</button>
+          <button data-lang="de">Deutsch</button>
+          <button data-lang="pt">Português</button>
+          <button data-lang="nl">Nederlands</button>
+          <button data-lang="ru">Русский</button>
+          <button data-lang="tr">Türkçe</button>
+          <button data-lang="ar">العربية</button>
+          <button data-lang="th">ไทย</button>
+          <button data-lang="vi">Tiếng Việt</button>
+          <button data-lang="id">Bahasa Indonesia</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/site-ui.js"></script>
+  <script src="js/translations.v5.js"></script>
+</body>
+</html>
